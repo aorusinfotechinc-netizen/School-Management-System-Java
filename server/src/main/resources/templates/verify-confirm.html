@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>SchoolDesk — Verify Gmail Address</title>
+    <style>
+        * { box-sizing: border-box; font-family: "Segoe UI", system-ui, -apple-system, sans-serif; }
+        body {
+            margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
+            padding: 24px; color: #f8fafc;
+            background: linear-gradient(135deg, #0b1f3a 0%, #153864 52%, #1d4e89 100%);
+        }
+        .glass {
+            width: 100%; max-width: 460px; padding: 32px; border-radius: 12px;
+            background: rgba(255, 255, 255, 0.14);
+            border: 1px solid rgba(255, 255, 255, 0.30);
+            backdrop-filter: blur(18px);
+            box-shadow: 0 24px 60px rgba(2, 12, 27, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+        }
+        h1 { margin: 0 0 8px; font-size: 22px; font-weight: 600; }
+        p { margin: 0 0 20px; line-height: 1.5; font-size: 14px; color: rgba(248, 250, 252, 0.88); }
+        .email { font-weight: 600; color: #ffffff; word-break: break-all; }
+        .btn {
+            width: 100%; padding: 12px 18px; border: 0; border-radius: 8px; font-size: 14px; font-weight: 600;
+            color: #ffffff; background: #2563eb; cursor: pointer;
+        }
+        .btn:hover { background: #1d4ed8; }
+        .status-ok { background: rgba(22, 163, 74, 0.25); border: 1px solid rgba(134, 239, 172, 0.45); padding: 12px; border-radius: 8px; font-size: 14px; }
+        .status-err { background: rgba(220, 38, 38, 0.25); border: 1px solid rgba(252, 165, 165, 0.45); padding: 12px; border-radius: 8px; font-size: 14px; }
+    </style>
+</head>
+<body>
+<div class="glass">
+    <h1>SchoolDesk</h1>
+    <div th:if="${state == 'READY'}">
+        <p>Click below to confirm that <span class="email" th:text="${targetEmail}">your Gmail</span> belongs to you. After confirming, return to the SchoolDesk desktop app to finish creating your password.</p>
+        <form method="post" th:action="@{/verify/confirm}">
+            <input type="hidden" name="token" th:value="${rawToken}"/>
+            <button class="btn" type="submit">Confirm Gmail Address</button>
+        </form>
+    </div>
+    <div th:if="${state == 'CONFIRMED'}" class="status-ok">
+        Your Gmail address has been verified. You can now return to the SchoolDesk desktop app to continue.
+    </div>
+    <div th:if="${state == 'INVALID'}" class="status-err">
+        This verification link is invalid, already used, or expired. Request a fresh link from SchoolDesk.
+    </div>
+</div>
+</body>
+</html>

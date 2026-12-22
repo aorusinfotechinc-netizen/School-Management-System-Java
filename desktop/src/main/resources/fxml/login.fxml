@@ -1,0 +1,203 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import com.schooldesk.desktop.ui.glass.GlassPane?>
+<?import com.schooldesk.desktop.ui.glass.LiquidBackdrop?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.CheckBox?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.PasswordField?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+
+<StackPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+           fx:controller="com.schooldesk.desktop.ui.controller.LoginController">
+    <LiquidBackdrop fx:id="backdrop"/>
+
+    <!-- Bento Grid Launch Layout -->
+    <HBox alignment="CENTER" spacing="18" maxWidth="1060">
+        <padding><Insets top="24" right="24" bottom="24" left="24"/></padding>
+
+        <!-- Left Bento Column: Brand hero tile + twin info/settings bento tiles -->
+        <VBox spacing="16" prefWidth="390">
+            <GlassPane fx:id="brandGlass" VBox.vgrow="ALWAYS">
+                <content>
+                    <VBox spacing="14">
+                        <padding><Insets top="26" right="24" bottom="24" left="24"/></padding>
+                        <Label text="SchoolDesk" styleClass="brand-title"/>
+                        <Label text="Unified School Management" styleClass="brand-subtitle"/>
+                        <Label text="Admissions, attendance, Classes 1–12 with streams, marks, report cards, fees, payroll, library, and offline sync — with role-based access."
+                               wrapText="true" styleClass="muted-light"/>
+                    </VBox>
+                </content>
+            </GlassPane>
+
+            <HBox spacing="14">
+                <VBox spacing="6" styleClass="bento-mini-dark" HBox.hgrow="ALWAYS" prefWidth="188">
+                    <Label text="Access Groups" style="-fx-font-size: 13px; -fx-font-weight: bold; -fx-text-fill: #FFFFFF;"/>
+                    <Label text="Teaching, Fees, Office, and Library menus checked on server." wrapText="true" styleClass="muted-light"/>
+                </VBox>
+                <VBox spacing="6" styleClass="bento-mini-dark" HBox.hgrow="ALWAYS" prefWidth="188">
+                    <Label text="Account Recovery" style="-fx-font-size: 13px; -fx-font-weight: bold; -fx-text-fill: #FFFFFF;"/>
+                    <Label text="Password reset or dual-OTP Gmail change with session revoke." wrapText="true" styleClass="muted-light"/>
+                </VBox>
+            </HBox>
+
+            <VBox spacing="10" styleClass="bento-mini-dark">
+                <CheckBox fx:id="reducedEffectsBox" text="Reduce glass effects" style="-fx-text-fill: #F1F5F9;"/>
+                <HBox spacing="10" alignment="CENTER_LEFT">
+                    <Button text="Server Settings" onAction="#onOpenServerSettings" styleClass="btn-glass"/>
+                    <Label fx:id="serverUrlLabel" styleClass="muted-light" maxWidth="210"/>
+                </HBox>
+            </VBox>
+        </VBox>
+
+        <!-- Right Tall Interactive Auth Bento Tile -->
+        <GlassPane fx:id="authGlass" prefWidth="560" maxHeight="660">
+            <content>
+                <VBox spacing="14">
+                    <padding><Insets top="22" right="22" bottom="22" left="22"/></padding>
+
+                    <!-- Recessed segmented 4-tab tray required by PRD v2.0 -->
+                    <HBox spacing="4" styleClass="tab-tray">
+                        <Button fx:id="tabStudent" text="Student Login" onAction="#onSelectStudent" styleClass="tab-btn" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+                        <Button fx:id="tabParent" text="Parent Login" onAction="#onSelectParent" styleClass="tab-btn" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+                        <Button fx:id="tabTeacher" text="Teacher Login" onAction="#onSelectTeacher" styleClass="tab-btn-active" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+                        <Button fx:id="tabActivate" text="Activate Account" onAction="#onSelectActivate" styleClass="tab-btn" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+                    </HBox>
+
+                    <!-- High-contrast beveled skeuomorphic form container -->
+                    <VBox spacing="12" styleClass="readable-card">
+                        <Label fx:id="bannerLabel" visible="false" managed="false" wrapText="true"/>
+
+                        <!-- Mode 1: Password Sign-In -->
+                        <VBox fx:id="loginPane" spacing="12">
+                            <Label fx:id="loginHeading" text="Teacher / Staff Sign In" style="-fx-font-size: 17px; -fx-font-weight: bold; -fx-text-fill: #0F172A;"/>
+                            <Label fx:id="loginHint" text="Super Admin, Principal, teachers, and staff sign in here." style="-fx-font-size: 12px; -fx-text-fill: #475569;"/>
+
+                            <VBox spacing="4">
+                                <Label text="Gmail Address" styleClass="field-label"/>
+                                <TextField fx:id="loginEmailField" promptText="name@gmail.com" styleClass="sd-input"/>
+                            </VBox>
+                            <VBox spacing="4">
+                                <Label text="Password" styleClass="field-label"/>
+                                <PasswordField fx:id="loginPasswordField" promptText="Enter your password" styleClass="sd-input"/>
+                            </VBox>
+                            <HBox alignment="CENTER_LEFT" spacing="12">
+                                <Button text="Forgot Gmail / Password?" onAction="#onOpenRecovery" styleClass="link-btn"/>
+                                <Region HBox.hgrow="ALWAYS"/>
+                                <Button fx:id="signInBtn" text="Sign In" onAction="#onSubmitLogin" styleClass="btn-primary"/>
+                            </HBox>
+                        </VBox>
+
+                        <!-- Mode 2: 6-digit Login OTP -->
+                        <VBox fx:id="otpPane" spacing="12" visible="false" managed="false">
+                            <Label text="Enter 6-Digit Verification Code" style="-fx-font-size: 17px; -fx-font-weight: bold; -fx-text-fill: #0F172A;"/>
+                            <Label fx:id="otpSubtitle" wrapText="true" style="-fx-font-size: 12px; -fx-text-fill: #475569;"/>
+                            <TextField fx:id="otpCodeField" promptText="000000" styleClass="sd-input"/>
+                            <Label fx:id="otpTimerLabel" style="-fx-font-size: 12px; -fx-text-fill: #334155;"/>
+                            <HBox spacing="8">
+                                <Button fx:id="resendOtpBtn" text="Resend Code" onAction="#onResendOtp" styleClass="btn-secondary"/>
+                                <Button text="Back" onAction="#onBackToLogin" styleClass="btn-secondary"/>
+                                <Region HBox.hgrow="ALWAYS"/>
+                                <Button fx:id="verifyOtpBtn" text="Verify and Sign In" onAction="#onVerifyOtp" styleClass="btn-primary"/>
+                            </HBox>
+                        </VBox>
+
+                        <!-- Mode 3: Activate Account (Staff OR Student/Parent) -->
+                        <VBox fx:id="activatePane" spacing="10" visible="false" managed="false">
+                            <Label text="Activate Your Account" style="-fx-font-size: 17px; -fx-font-weight: bold; -fx-text-fill: #0F172A;"/>
+                            <ComboBox fx:id="activateTypeBox" maxWidth="Infinity" onAction="#onActivateTypeChange"/>
+
+                            <!-- Staff invited Gmail flow -->
+                            <VBox fx:id="staffActBox" spacing="8">
+                                <Label text="Invited Gmail Address" styleClass="field-label"/>
+                                <TextField fx:id="staffInvitedEmailField" promptText="invited.staff@gmail.com" styleClass="sd-input"/>
+                                <Button text="Send Invitation Code" onAction="#onStaffActSendCode" styleClass="btn-primary" maxWidth="Infinity"/>
+
+                                <VBox fx:id="staffCodeBox" spacing="6" visible="false" managed="false">
+                                    <Label text="6-Digit Code from Invited Gmail" styleClass="field-label"/>
+                                    <TextField fx:id="staffActCodeField" promptText="000000" styleClass="sd-input"/>
+                                    <Button text="Verify Invited Gmail" onAction="#onStaffActVerifyCode" styleClass="btn-primary" maxWidth="Infinity"/>
+                                </VBox>
+
+                                <VBox fx:id="staffFutureBox" spacing="6" visible="false" managed="false">
+                                    <Label text="Gmail You Will Use Going Forward" styleClass="field-label"/>
+                                    <TextField fx:id="staffFutureEmailField" promptText="your.personal@gmail.com" styleClass="sd-input"/>
+                                    <Button text="Send Verification Link" onAction="#onStaffActSendLink" styleClass="btn-primary" maxWidth="Infinity"/>
+                                </VBox>
+                            </VBox>
+
+                            <!-- Student / Parent Scholar No + One-time code flow -->
+                            <VBox fx:id="spActBox" spacing="8" visible="false" managed="false">
+                                <Label text="Scholar Number" styleClass="field-label"/>
+                                <TextField fx:id="spScholarField" promptText="SCH-2026-0001" styleClass="sd-input"/>
+                                <Label text="One-Time Activation Code (from office)" styleClass="field-label"/>
+                                <TextField fx:id="spCodeField" promptText="ABCDE-12345" styleClass="sd-input"/>
+                                <Label text="Your Gmail Address" styleClass="field-label"/>
+                                <TextField fx:id="spEmailField" promptText="your.gmail@gmail.com" styleClass="sd-input"/>
+                                <Button text="Send Verification Link" onAction="#onStudentParentActStart" styleClass="btn-primary" maxWidth="Infinity"/>
+                            </VBox>
+
+                            <!-- Waiting for Confirm button click on /verify?token=... -->
+                            <VBox fx:id="waitLinkBox" spacing="8" visible="false" managed="false">
+                                <Label fx:id="waitLinkLabel" wrapText="true" style="-fx-font-size: 12px; -fx-text-fill: #1E40AF;"/>
+                                <Button text="Check Verification Status Now" onAction="#onPollLinkStatus" styleClass="btn-secondary"/>
+                            </VBox>
+
+                            <!-- Final password creation with strong suggestion -->
+                            <VBox fx:id="createPwdBox" spacing="8" visible="false" managed="false">
+                                <Label text="Create Strong Password" styleClass="field-label"/>
+                                <HBox spacing="6">
+                                    <PasswordField fx:id="actNewPwdField" promptText="10+ chars (Aa1!)" styleClass="sd-input" HBox.hgrow="ALWAYS"/>
+                                    <Button text="Suggest Strong" onAction="#onSuggestPassword" styleClass="btn-secondary"/>
+                                </HBox>
+                                <Label fx:id="suggestedPwdLabel" style="-fx-font-size: 11px; -fx-text-fill: #334155;" wrapText="true"/>
+                                <Button text="Finish Activation" onAction="#onCompleteActivation" styleClass="btn-primary" maxWidth="Infinity"/>
+                            </VBox>
+                        </VBox>
+
+                        <!-- Mode 4: Forgot Gmail / Password Recovery -->
+                        <VBox fx:id="recoveryPane" spacing="10" visible="false" managed="false">
+                            <Label text="Account Recovery" style="-fx-font-size: 17px; -fx-font-weight: bold; -fx-text-fill: #0F172A;"/>
+                            <Label text="Verify your registered Gmail to change your password or update your Gmail address." wrapText="true" style="-fx-font-size: 12px; -fx-text-fill: #475569;"/>
+
+                            <VBox fx:id="recStep1" spacing="8">
+                                <Label text="Registered Gmail" styleClass="field-label"/>
+                                <TextField fx:id="recEmailField" promptText="registered@gmail.com" styleClass="sd-input"/>
+                                <HBox spacing="8">
+                                    <Button text="Back" onAction="#onBackToLogin" styleClass="btn-secondary"/>
+                                    <Button text="Send Recovery Code" onAction="#onRecoveryStart" styleClass="btn-primary"/>
+                                </HBox>
+                            </VBox>
+
+                            <VBox fx:id="recStep2" spacing="8" visible="false" managed="false">
+                                <Label text="6-Digit Recovery Code" styleClass="field-label"/>
+                                <TextField fx:id="recCodeField" promptText="000000" styleClass="sd-input"/>
+                                <Button text="Verify Code" onAction="#onRecoveryVerifyCode" styleClass="btn-primary"/>
+                            </VBox>
+
+                            <VBox fx:id="recStep3" spacing="8" visible="false" managed="false">
+                                <Label text="New Password (ends other sessions)" styleClass="field-label"/>
+                                <PasswordField fx:id="recNewPwdField" promptText="10+ chars (Aa1!)" styleClass="sd-input"/>
+                                <Button text="Update Password" onAction="#onRecoveryChangePassword" styleClass="btn-primary" maxWidth="Infinity"/>
+                                <Label text="Or Change Gmail Address" styleClass="field-label"/>
+                                <HBox spacing="6">
+                                    <TextField fx:id="recNewEmailField" promptText="new.gmail@gmail.com" styleClass="sd-input" HBox.hgrow="ALWAYS"/>
+                                    <Button text="Send Code" onAction="#onRecoverySendNewEmailCode" styleClass="btn-secondary"/>
+                                </HBox>
+                                <HBox fx:id="recConfirmEmailRow" spacing="6" visible="false" managed="false">
+                                    <TextField fx:id="recNewEmailCodeField" promptText="000000" styleClass="sd-input" HBox.hgrow="ALWAYS"/>
+                                    <Button text="Confirm Gmail" onAction="#onRecoveryConfirmNewEmail" styleClass="btn-primary"/>
+                                </HBox>
+                            </VBox>
+                        </VBox>
+                    </VBox>
+                </VBox>
+            </content>
+        </GlassPane>
+    </HBox>
+</StackPane>

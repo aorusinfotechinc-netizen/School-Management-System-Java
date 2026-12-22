@@ -1,0 +1,61 @@
+name: Build Windows EXE Installer
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main, master ]
+    paths:
+      - 'pom.xml'
+      - 'common/**'
+      - 'desktop/**'
+      - '.github/workflows/build-windows-exe.yml'
+
+jobs:
+  build-windows-exe:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+          cache: 'maven'
+
+      - name: Ensure WiX Toolset 3.14 is available
+        shell: pwsh
+        run: |
+          if (-not (Get-Command candle.exe -ErrorAction SilentlyContinue)) {
+            choco install wixtoolset --version=3.14.1 -y --no-progress
+            echo "C:\Program Files (x86)\WiX Toolset v3.14\bin" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+          }
+
+      - name: Build desktop shaded JAR
+        run: mvn -B -pl common,desktop -am package -DskipTests
+
+      - name: Package Windows EXE with jpackage
+        shell: cmd
+        run: |
+          mkdir dist-windows
+          jpackage ^
+            --type exe ^
+            --name "SchoolDesk" ^
+            --app-version "2.0.0" ^
+            --vendor "SchoolDesk" ^
+            --input "desktop\target\package" ^
+            --main-jar "desktop.jar" ^
+            --main-class "com.schooldesk.desktop.Launcher" ^
+            --dest "dist-windows" ^
+            --win-dir-chooser ^
+            --win-menu ^
+            --win-shortcut
+
+      - name: Upload SchoolDesk EXE Installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: SchoolDesk-Windows-EXE
+          path: dist-windows/*.exe
+          if-no-files-found: error

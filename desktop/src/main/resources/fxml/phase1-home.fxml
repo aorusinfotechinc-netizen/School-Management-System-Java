@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import com.schooldesk.desktop.ui.glass.GlassPane?>
+<?import com.schooldesk.desktop.ui.glass.LiquidBackdrop?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.CheckBox?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.PasswordField?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+
+<StackPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+           fx:controller="com.schooldesk.desktop.ui.controller.Phase1HomeController">
+    <LiquidBackdrop fx:id="backdrop"/>
+
+    <VBox spacing="16" maxWidth="1020" maxHeight="700">
+        <padding><Insets top="24" right="24" bottom="24" left="24"/></padding>
+
+        <!-- Bento Top Bar Tile -->
+        <GlassPane fx:id="topBarGlass">
+            <content>
+                <HBox alignment="CENTER_LEFT" spacing="12">
+                    <padding><Insets top="14" right="20" bottom="14" left="20"/></padding>
+                    <Label text="SchoolDesk" style="-fx-font-size: 19px; -fx-font-weight: bold; -fx-text-fill: #FFFFFF;"/>
+                    <Label fx:id="userMetaLabel" styleClass="muted-light"/>
+                    <Region HBox.hgrow="ALWAYS"/>
+                    <Button text="Sign Out" onAction="#onSignOut" styleClass="btn-glass"/>
+                </HBox>
+            </content>
+        </GlassPane>
+
+        <!-- Bento Summary Strip -->
+        <HBox spacing="14">
+            <VBox spacing="4" styleClass="bento-mini-dark" HBox.hgrow="ALWAYS">
+                <Label text="Security" style="-fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: #FFFFFF;"/>
+                <Label text="Direct email/password sign-in &amp; server-checked access groups active." styleClass="muted-light" wrapText="true"/>
+            </VBox>
+            <VBox spacing="4" styleClass="bento-mini-dark" HBox.hgrow="ALWAYS">
+                <Label text="Onboarding" style="-fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: #FFFFFF;"/>
+                <Label text="Issue one-time invites for staff, students, and parents." styleClass="muted-light" wrapText="true"/>
+            </VBox>
+        </HBox>
+
+        <!-- Main Readable Bento Area -->
+        <GlassPane fx:id="mainGlass" VBox.vgrow="ALWAYS">
+            <content>
+                <VBox spacing="14">
+                    <padding><Insets top="18" right="18" bottom="18" left="18"/></padding>
+                    <VBox spacing="12" styleClass="readable-card">
+                        <Label fx:id="bannerLabel" visible="false" managed="false" wrapText="true"/>
+
+                        <!-- Forced password change on first login -->
+                        <VBox fx:id="forcePwdBox" spacing="10" visible="false" managed="false">
+                            <Label text="Change Your Temporary Password (Required)" style="-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #991B1B;"/>
+                            <PasswordField fx:id="currPwdField" promptText="Current temporary password" styleClass="sd-input"/>
+                            <HBox spacing="8">
+                                <PasswordField fx:id="newPwdField" promptText="New strong password (10+ chars)" styleClass="sd-input" HBox.hgrow="ALWAYS"/>
+                                <Button text="Suggest Strong" onAction="#onSuggestPwd" styleClass="btn-secondary"/>
+                            </HBox>
+                            <Label fx:id="suggestedPwdLabel" style="-fx-font-size: 11px; -fx-text-fill: #334155;"/>
+                            <Button text="Update Password" onAction="#onChangePassword" styleClass="btn-primary"/>
+                        </VBox>
+
+                        <!-- Invitation Manager for Super Admin / Principal / Office Management -->
+                        <VBox fx:id="inviteBox" spacing="10">
+                            <Label text="Phase 1 — Invitations &amp; Account Provisioning" style="-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #0F172A;"/>
+                            <HBox spacing="8">
+                                <ComboBox fx:id="inviteTargetBox" prefWidth="170"/>
+                                <TextField fx:id="inviteNameField" promptText="Full Name" styleClass="sd-input" HBox.hgrow="ALWAYS"/>
+                                <TextField fx:id="inviteEmailOrScholarField" promptText="Invited Gmail or Scholar No." styleClass="sd-input" HBox.hgrow="ALWAYS"/>
+                            </HBox>
+                            <HBox fx:id="groupCheckRow" spacing="14" alignment="CENTER_LEFT">
+                                <Label text="Access Groups:" styleClass="field-label"/>
+                                <CheckBox fx:id="grpTeaching" text="Teaching"/>
+                                <CheckBox fx:id="grpFees" text="Fees Management"/>
+                                <CheckBox fx:id="grpOffice" text="Office Management"/>
+                                <CheckBox fx:id="grpLibrary" text="Library"/>
+                                <Region HBox.hgrow="ALWAYS"/>
+                                <Button text="Send Invitation" onAction="#onSendInvitation" styleClass="btn-primary"/>
+                            </HBox>
+                            <Label fx:id="printedCodeLabel" visible="false" managed="false" wrapText="true"/>
+                        </VBox>
+                    </VBox>
+                </VBox>
+            </content>
+        </GlassPane>
+    </VBox>
+</StackPane>
